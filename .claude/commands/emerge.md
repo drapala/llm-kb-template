@@ -10,12 +10,20 @@ Discovers latent connections between articles that don't cite each other but sha
 
 ## Step 1 — Cluster mapping
 
-Read `wiki/_index.md` to list all articles. Classify each by cluster (edit these clusters to match your domain after your first 20+ articles — the ones below are from the template's original domain):
+> **Before running `/emerge` for the first time:** define your clusters below.
+> Read `wiki/_index.md`, look at the articles you have, and group them into 3-6 meaningful knowledge areas.
+> The cluster list is the only part of this command that requires manual setup.
 
-Define your clusters based on the knowledge structure that has emerged in your KB. Example structure:
-- **cluster-A**: articles about topic X
-- **cluster-B**: articles about topic Y
-- **cluster-C**: articles about topic Z
+Read `wiki/_index.md` to list all articles. Classify each by cluster:
+
+```
+EDIT THIS LIST — replace with your actual clusters after your first 20+ articles:
+- **cluster-A**: [list your articles here]
+- **cluster-B**: [list your articles here]
+- **cluster-C**: [list your articles here]
+```
+
+How to define good clusters: group articles by the *type of mechanism* they describe, not by topic similarity. "Memory systems" and "caching strategies" might belong in the same cluster if they both describe retention/eviction tradeoffs. "Procurement" and "incentive theory" might be different clusters even though they're related.
 
 For each pair of articles from **different clusters** that **do not cite each other** (check the `## Connections` section of each):
 

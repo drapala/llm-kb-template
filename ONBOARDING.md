@@ -24,7 +24,7 @@ npm install -g @anthropic-ai/claude-code
 ### Day 1
 
 ```bash
-git clone https://github.com/drapala/llm-kb.git my-kb
+git clone https://github.com/drapala/llm-kb-template.git my-kb
 cd my-kb
 ```
 

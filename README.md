@@ -52,9 +52,6 @@ llm-kb/
 │   ├── reports/               # generated reports
 │   ├── drafts/                # draft posts
 │   └── inbox/                 # quarantine updates pending review
-└── scripts/
-    ├── check-over-synthesis.sh
-    └── enrich-from-pdf.sh
 ```
 
 ---
@@ -62,23 +59,57 @@ llm-kb/
 ## Quick start
 
 ```bash
-git clone https://github.com/drapala/llm-kb.git my-kb
+git clone https://github.com/drapala/llm-kb-template.git my-kb
 cd my-kb
-
-# Drop your sources
-cp ~/Downloads/article.md raw/articles/
-cp ~/Downloads/paper.pdf raw/papers/
-
-# Build the wiki
-claude /ingest
-
-# Use it
-claude /ask "how does X relate to Y?"
 ```
 
 Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
 
 **New to the system?** Read [ONBOARDING.md](ONBOARDING.md) — it walks you through the first week, first month, and when to activate each command.
+
+---
+
+## 10-minute hello world
+
+The fastest way to feel what the system does:
+
+**1. Create one source** — paste any article you've read recently into `raw/articles/my-first-article.md`. Use this frontmatter:
+
+```markdown
+---
+title: "Article Title"
+url: https://example.com/article
+type: article
+quality: primary
+stance: confirming
+---
+
+[paste the article text here]
+```
+
+**2. Ingest it:**
+```bash
+claude /ingest
+```
+The agent will create 1-3 wiki articles in `wiki/concepts/`, add pointers to `_index.md`, and register the source in `_registry.md`.
+
+**3. Ask a question about it:**
+```bash
+claude /ask "what is the main claim of [topic from your article]?"
+```
+The response will cite both the wiki article and the original source in `raw/`.
+
+**4. Check what the wiki got right and wrong** — open `wiki/concepts/[created-article].md` and compare against `raw/articles/my-first-article.md`. If something is off, add a patch:
+
+```markdown
+> [!patch]
+> The correct value is X, not Y.
+> Source: [your article]
+```
+
+**5. Run `/ingest` again** — the patch is incorporated and moved to `resolved_patches:` in the frontmatter.
+
+That's the core loop. Add more sources, ask more questions. See [ONBOARDING.md](ONBOARDING.md) for what to activate next.
 
 ---
 
