@@ -1,0 +1,55 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[hook] Bash tool triggered'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": []
+  }
+}
+
+/*
+ * HOW TO ACTIVATE HOOKS IN CLAUDE CODE
+ * ─────────────────────────────────────
+ *
+ * 1. Copy this file to .claude/settings.json (remove the comment block below)
+ *
+ * 2. Claude Code hooks run shell commands in response to events.
+ *    The llm-kb uses hooks for:
+ *    - ask-logger:      log every /ask session automatically
+ *    - review-logger:   log every /review session (needed for /promote criterion 2)
+ *    - session-start:   read kb-state.yaml at the start of each session
+ *    - utility-tracker: increment reads/retrievals_correct on articles touched by /ask
+ *
+ * 3. Hook events: PreToolUse, PostToolUse, Notification, Stop
+ *    See: https://docs.anthropic.com/en/docs/claude-code/hooks
+ *
+ * MINIMAL SETUP (copy to .claude/settings.json):
+ * ─────────────────────────────────────────────
+ * {
+ *   "hooks": {
+ *     "PostToolUse": []
+ *   }
+ * }
+ *
+ * RECOMMENDED SETUP (implement the hooks described in .claude/hooks/):
+ * ────────────────────────────────────────────────────────────────────
+ * Hooks are described as markdown specs in .claude/hooks/*.md
+ * Each spec describes what the hook does — you implement the shell command.
+ *
+ * The hooks/*.md files in this template describe the behavior.
+ * The actual implementation depends on your setup (Claude Code version,
+ * shell available, etc.).
+ *
+ * Without hooks, the system still works — you just lose:
+ * - Automatic session logging (you can run /document-session manually)
+ * - Automatic utility tracking (reads/retrievals stay at 0)
+ * - Automatic kb-state.yaml prompt at session start
+ */

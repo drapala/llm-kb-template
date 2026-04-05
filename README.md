@@ -1,116 +1,201 @@
 # llm-kb
 
-A personal knowledge base compiled by an LLM agent. Drop raw sources in `raw/`, run `/ingest`, and the agent synthesizes interlinked wiki articles. Then `/ask` answers questions with source citations and verification.
+A personal knowledge base compiled by an LLM agent with scientific rigor. Drop raw sources in `raw/`, run `/ingest`, and the agent synthesizes interlinked wiki articles with full epistemic tracking. Then `/ask` answers questions with source citations and confidence scores.
 
-**No embeddings. No vector DB. No infra.** Just files, an LLM, and a good prompt.
+**No embeddings. No vector DB. No infra.** Just files, an LLM, and a disciplined protocol.
+
+---
+
+## Why this exists
+
+Most LLM knowledge bases accumulate summaries without epistemic discipline. The agent generates content that feels authoritative, links it together, and over time the wiki becomes self-referential. This is **silent drift** — the KB drifts from its sources without any explicit error.
+
+llm-kb prevents this through three structural invariants and a coordination protocol. See [PHILOSOPHY.md](PHILOSOPHY.md) for the full argument.
+
+---
 
 ## How it works
 
 ```
 raw/  ──→  /ingest  ──→  wiki/  ──→  /ask  ──→  answer with citations
+                              ↕
+                     quarantine gate  ──→  /promote
+                              ↕
+                          /emerge  ──→  cross-domain connections
 ```
 
 1. You clip articles, papers, or notes into `raw/`
-2. `/ingest` reads new sources, extracts concepts, and creates/updates wiki articles
-3. `/ask` uses a 3-layer retrieval (index → articles → raw sources) to answer questions
-4. The wiki is a living encyclopedia — interlinked, cited, and skeptical of itself
+2. `/ingest` reads new sources and creates/updates wiki articles
+3. `/ask` uses 3-layer retrieval to answer questions with citations and confidence scores
+4. Cross-domain connections are discovered by `/emerge` and validated before integration
+
+---
 
 ## Structure
 
 ```
 llm-kb/
 ├── .claude/
-│   ├── CLAUDE.md              # agent instructions
-│   └── commands/
-│       ├── ingest.md          # source → wiki pipeline
-│       └── ask.md             # question answering with citations
+│   ├── CLAUDE.md              # agent instructions and article template
+│   └── commands/              # 16 slash commands
 ├── raw/
-│   ├── articles/              # web articles, blog posts
-│   └── papers/                # academic papers, PDFs
+│   ├── articles/              # web articles, blog posts (markdown)
+│   └── papers/                # academic papers (PDF or markdown)
 ├── wiki/
 │   ├── _index.md              # lightweight pointers (~150 chars/line)
 │   ├── _registry.md           # source tracking table
 │   └── concepts/              # 1 concept = 1 file
-└── outputs/                   # reports and derived artifacts
+├── outputs/
+│   ├── state/
+│   │   └── kb-state.yaml      # stigmergic coordination state
+│   ├── logs/                  # session logs
+│   ├── reports/               # generated reports
+│   ├── drafts/                # draft posts
+│   └── inbox/                 # quarantine updates pending review
+└── scripts/
+    ├── check-over-synthesis.sh
+    └── enrich-from-pdf.sh
 ```
+
+---
 
 ## Quick start
 
 ```bash
-# Clone the template
-git clone https://github.com/jdrapala/llm-kb.git
-cd llm-kb
+git clone https://github.com/drapala/llm-kb.git my-kb
+cd my-kb
 
-# Add some sources to raw/articles/
-# (paste markdown files, use a web clipper, etc.)
+# Drop your sources
+cp ~/Downloads/article.md raw/articles/
+cp ~/Downloads/paper.pdf raw/papers/
 
-# Process sources into wiki articles
+# Build the wiki
 claude /ingest
 
-# Ask a question
-claude /ask "how does RAG compare to long context?"
+# Use it
+claude /ask "how does X relate to Y?"
 ```
 
-Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (slash commands use `.claude/commands/`).
+Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
+
+**New to the system?** Read [ONBOARDING.md](ONBOARDING.md) — it walks you through the first week, first month, and when to activate each command.
+
+---
+
+## Commands
+
+### Core pipeline
+
+| Command | When to use |
+|---------|-------------|
+| `/ingest` | New sources added to `raw/` |
+| `/ask [question]` | Answer a question using the wiki |
+| `/review [article]` | Review and update a specific article |
+
+### Epistemic quality
+
+| Command | When to use |
+|---------|-------------|
+| `/challenge [article]` | Adversarial evaluation before citing or publishing |
+| `/promote [article]` | Promote a quarantined article once criteria are met |
+| `/scout` | Discover external papers the KB is missing |
+| `/curate` | Find adversarial sources for unchallenged claims |
+| `/lint-epistemic` | Systemic quality audit (run monthly) |
+
+### Knowledge synthesis
+
+| Command | When to use |
+|---------|-------------|
+| `/emerge` | Discover cross-domain structural isomorphisms |
+| `/synthesize [A] [B] [log]` | Create an emergence article from a confirmed connection |
+| `/question [topic]` | Suggest the best question type before running `/ask` |
+| `/prioritize [context]` | Rank emergence candidates by value to a specific context |
+
+### Maintenance & output
+
+| Command | When to use |
+|---------|-------------|
+| `/dream` | Consolidate session insights (run at session end) |
+| `/self-report` | System health overview |
+| `/document-session` | Log what happened in a session |
+| `/draft-post [article]` | Generate a publishable post from a wiki article |
+
+---
+
+## Core concepts
+
+### 3-layer retrieval
+
+`/ask` follows a bandwidth-aware hierarchy:
+
+- **Layer 1 — Orientation**: Read `_index.md` (always; lightweight pointers)
+- **Layer 2 — Depth**: Read relevant `wiki/concepts/*.md` on demand
+- **Layer 3 — Verification**: Spot-check claims against `raw/` originals
+
+The wiki is a hint, not truth. If wiki contradicts `raw/`, `raw/` wins.
+
+### Confidence scoring (two independent axes)
+
+Each wiki article tracks:
+- **`source_quality`**: objective — how strong are the sources?
+  - `high` = 2+ primary sources agree
+  - `medium` = 1 primary or 2+ secondary
+  - `low` = tertiary only
+- **`interpretation_confidence`**: subjective — how much synthesis is involved?
+  - `high` = direct factual claim from source
+  - `medium` = moderate cross-paper synthesis
+  - `low` = novel cross-domain insight
+
+### Quarantine protocol
+
+New synthetic (`emergence`) articles cannot be linked by other articles until they pass three criteria:
+1. **Time**: 24h+ since creation
+2. **Cold review**: `/review` in a different session
+3. **Adversarial check**: `/challenge`, `/scout`, or a falsifiable prediction at causal level L2+
+
+See [QUARANTINE.md](QUARANTINE.md) for the full argument (and why you shouldn't skip it).
+
+### Stigmergic coordination
+
+`outputs/state/kb-state.yaml` is the coordination layer. Commands leave signals for future sessions without a central orchestrator. This prevents session amnesia. See [PROTOCOL.md](PROTOCOL.md) for the full design.
+
+---
 
 ## Design principles
 
 | Principle | Why |
 |-----------|-----|
-| **raw/ is immutable** | Sources are never edited — they're the ground truth |
-| **Wiki is hint, not truth** | If wiki contradicts raw/, raw/ wins. Always. |
-| **Index = pointers, not content** | Knowledge lives in articles, not in the index |
-| **Don't persist derivables** | If it can be recomputed, don't store it |
-| **1 concept = 1 file** | Granularity by concept, not by source |
-| **Articles first, index second** | Write the article, then update the pointer |
+| `raw/` is immutable | Sources are never edited — they're ground truth |
+| Wiki is hint, not truth | If wiki contradicts `raw/`, `raw/` wins |
+| Index = pointers, not content | Knowledge lives in articles, not the index |
+| Don't persist derivables | If it can be recomputed, don't store it |
+| 1 concept = 1 file | Granularity by concept, not by source |
+| Articles first, index second | Write the article, then update the pointer |
+| Separate Content from Interpretation | Structural separation prevents silent drift |
+| Quarantine before linking | New synthetic claims need cold validation |
 
-## 3-layer retrieval
+See [PHILOSOPHY.md](PHILOSOPHY.md) for the reasoning behind each decision.
 
-`/ask` follows a bandwidth-aware hierarchy:
+---
 
-- **Layer 1 — Orientation**: Read `_index.md` (always, it's lightweight)
-- **Layer 2 — Depth**: Read relevant `wiki/concepts/*.md` articles on-demand
-- **Layer 3 — Verification**: Spot-check claims against `raw/` originals
+## Further reading
 
-The agent cites both wiki articles (`[[wikilinks]]`) and raw sources, flags unverifiable claims with a warning, and reports gaps in coverage.
+| File | Contents |
+|------|----------|
+| [PHILOSOPHY.md](PHILOSOPHY.md) | Design decisions and invariants |
+| [PROTOCOL.md](PROTOCOL.md) | Stigmergy, pheromones, pipeline design |
+| [QUARANTINE.md](QUARANTINE.md) | Why quarantine exists and why to keep it |
+| [ONBOARDING.md](ONBOARDING.md) | First week, first month, scaling guide |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Classic failure modes and fixes |
+| [GLOSSARY.md](GLOSSARY.md) | Terms: emergence, stigmergy, Bradford zones, etc. |
 
-## Patch system
+---
 
-Found an error in a wiki article? Add a patch block:
+## Works with Obsidian
 
-```markdown
-> [!patch]
-> The correct launch date is March 2026, not February.
-> Source: https://example.com/correction
-```
+Open the project directory in [Obsidian](https://obsidian.md). Graph view, backlinks, and search work out of the box with the `[[wikilinks]]` format.
 
-On the next `/ingest` or `/review` run, the agent incorporates the fix and moves it to the frontmatter audit trail (`resolved_patches:`).
-
-## Source provenance
-
-Every source is classified by type and quality:
-
-- **Type**: `article` | `paper` | `repo` | `note` | `dataset`
-- **Quality**: `primary` (original data/paper) > `secondary` (analysis/review) > `tertiary` (summary/opinion)
-
-The agent prefers primary evidence and flags when answers rely on lower-quality sources.
-
-## Scaling
-
-This scaffold is designed for Phase 0 (~10-50 articles). As it grows:
-
-- **50+ articles**: Add `/review` for active wiki maintenance
-- **100+ sources**: Migrate `_registry.md` to JSONL
-- **200+ articles**: Split `_index.md` or add `/search`
-- **Month 3+**: Consider embeddings, semantic search, quality scoring
-
-See the [blueprint](BLUEPRINT.md) for the full roadmap.
-
-## Customization
-
-The agent instructions are in `.claude/CLAUDE.md` — edit freely to match your workflow. The commands in `.claude/commands/` are the pipeline — tweak the prompts to change how ingestion and retrieval work.
-
-Works great as an [Obsidian](https://obsidian.md) vault — just open the project directory. Graph view, backlinks, and search all work out of the box with the `[[wikilinks]]` format.
+---
 
 ## License
 

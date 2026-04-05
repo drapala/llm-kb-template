@@ -1,2 +1,19 @@
 .DS_Store
-outputs/
+*.DS_Store
+
+# Keep outputs structure but ignore content
+outputs/logs/*
+outputs/drafts/*
+outputs/reports/*
+outputs/inbox/*
+!outputs/logs/.gitkeep
+!outputs/drafts/.gitkeep
+!outputs/reports/.gitkeep
+!outputs/inbox/.gitkeep
+
+# Keep state file (it's part of the template)
+# outputs/state/kb-state.yaml is committed
+
+# Obsidian workspace (user-specific)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json

@@ -1,0 +1,97 @@
+# kb-state.yaml — Stigmergic coordination state
+#
+# This file is the pheromone field. Commands read and write here to leave
+# signals for future sessions. No central orchestrator. No session memory required.
+#
+# Do not edit manually unless you know what you're doing.
+# Reset: set all counters to 0 and all lists to [] when starting from the template.
+
+last_updated: YYYY-MM-DD
+
+# ─── Fast cycle (updated frequently) ────────────────────────────────────────
+
+ingest_count_since_last_scout: 0     # /scout triggers at >= 10
+ingest_count_since_last_lint: 0      # /lint-epistemic triggers at >= 20
+sessions_since_last_dream: 0         # /dream recommended at >= 3
+
+# ─── Emerge cycle ────────────────────────────────────────────────────────────
+
+promoted_since_last_emerge: []
+# List of articles promoted since last /emerge.
+# When >= 3, /emerge is recommended.
+# Reset to [] after /emerge runs.
+
+emerge_top_pairs: []
+# Top connection candidates from last /emerge run.
+# Format: "article-a x article-b"
+# Used by /prioritize to scope the analysis.
+
+# ─── Active triggers ─────────────────────────────────────────────────────────
+
+active_triggers: []
+# Signals left by commands for future sessions.
+# Format:
+#   - type: emerge_recommended | scout_overdue | adversarial_gap | quarantine_backlog
+#     priority: high | medium | low
+#     message: "Human-readable description of what to do"
+#     added: YYYY-MM-DD
+#
+# Example:
+#   - type: emerge_recommended
+#     priority: high
+#     message: "3 articles promoted since last /emerge — run /emerge"
+#     added: 2026-01-15
+
+# ─── Corpus state ────────────────────────────────────────────────────────────
+
+corpus:
+  total_articles: 0
+  quarantined_articles: 0
+  promoted_articles: 0
+  quarantined_list: []
+  # List of article names currently in quarantine
+
+# ─── Slow cycle (updated monthly) ────────────────────────────────────────────
+
+slow_cycle:
+  lint:
+    last_run: null
+    alerts: []
+    # alerts populated by /lint-epistemic
+    # format: [{type: adversarial_gap, value: X%, message: "..."}]
+
+  scout:
+    last_run: null
+    candidates_pending: []
+    # candidates populated by /scout
+    # format: [{title: "...", url: "...", impact: INVALIDATES|REFINES|CONFIRMS, article: "..."}]
+
+  emerge:
+    last_run: null
+    report: null
+
+# ─── Ask tracking ────────────────────────────────────────────────────────────
+
+ask:
+  articles_with_recent_gaps: []
+  # Articles where /ask identified a gap — candidates for new sources or review
+  # format: "article-name  # gap description"
+  last_session: null
+
+# ─── Synthesize tracking ─────────────────────────────────────────────────────
+
+synthesize:
+  pending_from_ask: []
+  # Connections identified in /ask sessions but not yet synthesized
+  # format: [{pair: [a, b], ask_session: path, status: pending}]
+  completed: []
+  # Completed synthesis articles
+  # format: [{pair: [a, b], article: path, ask_session: path, status: quarantine|promoted}]
+
+# ─── Prioritize tracking ─────────────────────────────────────────────────────
+
+prioritize:
+  last_run: null
+  context: null
+  queue: null
+  top_pair: null
